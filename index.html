@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BoostMedia | Professional SMM Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --whatsapp: #25d366;
+            --bg-dark: #020617;
+            --card-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            scroll-behavior: smooth;
+        }
+
+        body.dark { background-color: var(--bg-dark); color: #f8fafc; }
+        body.light { background-color: #f1f5f9; color: #0f172a; }
+
+        .glass-card {
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dark .glass-card { background: rgba(30, 41, 59, 0.5); }
+        .light .glass-card { background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 10px 40px rgba(0,0,0,0.03); }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .section-content { display: none; }
+        .section-content.active { display: block; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white;
+            padding: 0.9rem 2rem;
+            border-radius: 16px;
+            font-weight: 800;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+        }
+        .btn-primary:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.5);
+        }
+
+        .input-base {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(156, 163, 175, 0.2);
+            color: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .light .input-base { background: #fff; }
+        .input-base:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+
+        .pulse-whatsapp { animation: pulse-green 2s infinite; }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        .counter-glow {
+            background: linear-gradient(to bottom, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(59, 130, 246, 0.3));
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        #live-toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            z-index: 100;
+            transform: translateX(-150%);
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        #live-toast.show { transform: translateX(0); }
+
+        .loading-shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    </style>
+</head>
+<body class="dark overflow-x-hidden">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 backdrop-blur-2xl border-b border-white/5 py-5 px-8">
+        <div class="max-w-[1400px] mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="showSection('home')">
+                <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl group-hover:rotate-12 transition-transform">
+                    <i data-lucide="zap" fill="currentColor"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-2xl font-black tracking-tighter leading-none">BOOST<span class="text-blue-500">MEDIA</span></span>
+                    <span class="text-[10px] uppercase tracking-[0.2em] font-bold opacity-50">Global SMM Leader</span>
+                </div>
+            </div>
+
+            <div class="hidden lg:flex items-center gap-10 font-bold text-sm">
+                <button onclick="showSection('home')" class="hover:text-blue-500 transition-colors" data-t="nav_home">Home</button>
+                <button onclick="showSection('services')" class="hover:text-blue-500 transition-colors" data-t="nav_services">Services</button>
+                <button onclick="showSection('order')" class="hover:text-blue-500 transition-colors" data-t="nav_order">New Order</button>
+                <button onclick="showSection('contact')" class="hover:text-blue-500 transition-colors" data-t="nav_contact">Support</button>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button onclick="toggleLang()" class="text-xs font-black bg-white/5 px-4 py-2 rounded-xl border border-white/10 hover:bg-white/10 transition">
+                    <span id="lang-label">ES</span>
+                </button>
+                
+                <button onclick="toggleTheme()" class="p-2.5 hover:bg-white/10 rounded-xl transition">
+                    <i id="theme-icon" data-lucide="sun" class="w-5 h-5"></i>
+                </button>
+
+                <div id="auth-buttons" class="flex items-center gap-3">
+                    <button onclick="showSection('login')" class="text-sm font-bold px-4 hidden sm:block" data-t="btn_login">Login</button>
+                    <button onclick="showSection('register')" class="btn-primary text-xs" data-t="btn_signup">Sign Up</button>
+                </div>
+                <div id="user-profile" class="hidden flex items-center gap-3 px-3 py-1.5 glass-card rounded-2xl">
+                    <img src="https://i.pravatar.cc/150?u=ishak" class="w-8 h-8 rounded-full ring-2 ring-blue-500">
+                    <span class="text-sm font-black">Ishak E.</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Floating Contact Tools -->
+    <div class="fixed bottom-8 right-8 z-[60] flex flex-col gap-4 items-end">
+        <div id="wa-tooltip" class="bg-white text-slate-900 text-[11px] font-black px-4 py-2 rounded-xl shadow-2xl opacity-0 transition-opacity translate-y-2 group-hover:opacity-100">
+            Direct Support by Ishak
+        </div>
+        <a href="https://wa.me/34641564538" target="_blank" class="w-16 h-16 bg-[#25d366] rounded-[22px] flex items-center justify-center text-white shadow-2xl pulse-whatsapp hover:scale-110 transition-all group">
+            <i data-lucide="message-circle" class="w-8 h-8"></i>
+        </a>
+    </div>
+
+    <!-- Live Transaction Toast -->
+    <div id="live-toast" class="glass-card p-5 rounded-3xl flex items-center gap-4 shadow-2xl min-w-[320px] border-l-4 border-l-blue-500">
+        <div id="toast-logo" class="w-12 h-12 rounded-2xl flex items-center justify-center p-2 bg-white/5">
+            <!-- Dynamic SVG here -->
+        </div>
+        <div>
+            <div class="text-xs font-black" id="toast-user">Someone from Madrid</div>
+            <div class="text-[10px] font-bold opacity-60" id="toast-service">just purchased 5k Instagram Likes</div>
+            <div class="text-[9px] text-blue-500 font-bold mt-1">Verified Transaction ⚡</div>
+        </div>
+    </div>
+
+    <!-- SECTION: HOME -->
+    <div id="home" class="section-content active pt-40 pb-20">
+        <div class="max-w-[1400px] mx-auto px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center mb-32">
+                <div class="animate__animated animate__fadeInLeft">
+                    <div class="inline-flex items-center gap-3 bg-blue-500/10 text-blue-500 px-5 py-2.5 rounded-full text-xs font-black mb-8 border border-blue-500/20">
+                        <span class="flex h-2 w-2 rounded-full bg-blue-500 animate-pulse"></span>
+                        <span data-t="hero_badge">INSTANT WORLDWIDE DELIVERY</span>
+                    </div>
+                    <h1 class="text-6xl md:text-8xl font-black mb-8 tracking-tighter leading-[0.9] lg:max-w-xl">
+                        Boost Your <span class="text-blue-500">Social</span> <br> Authority.
+                    </h1>
+                    <p class="text-slate-400 text-lg md:text-xl font-medium max-w-lg mb-12 leading-relaxed">
+                        The ultimate SMM ecosystem for creators and brands. Quality that converts and prices that dominate.
+                    </p>
+                    <div class="flex flex-wrap gap-5">
+                        <button onclick="showSection('order')" class="btn-primary text-lg px-14 py-5" data-t="hero_cta">Get Started</button>
+                        <button onclick="showSection('services')" class="px-10 py-5 font-black glass-card rounded-2xl hover:bg-white/5 transition">
+                            <span data-t="nav_services">Services</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="animate__animated animate__fadeInRight">
+                    <div class="glass-card p-12 rounded-[4rem] text-center relative overflow-hidden group">
+                        <div class="absolute inset-0 loading-shimmer opacity-30"></div>
+                        <div class="relative z-10">
+                            <div class="text-sm font-black text-slate-500 uppercase tracking-[0.3em] mb-6" data-t="counter_label">Global Orders Processed</div>
+                            <div id="order-counter" class="text-6xl md:text-8xl font-black counter-glow tracking-tighter">2,503,129</div>
+                            <div class="mt-8 flex justify-center -space-x-4">
+                                <img src="https://i.pravatar.cc/100?u=1" class="w-12 h-12 rounded-full border-4 border-slate-900">
+                                <img src="https://i.pravatar.cc/100?u=2" class="w-12 h-12 rounded-full border-4 border-slate-900">
+                                <img src="https://i.pravatar.cc/100?u=3" class="w-12 h-12 rounded-full border-4 border-slate-900">
+                                <div class="w-12 h-12 rounded-full border-4 border-slate-900 bg-blue-600 flex items-center justify-center text-[10px] font-black">+15k</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Logos Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 mb-32">
+                <div class="glass-card p-10 rounded-[2.5rem] flex flex-col items-center gap-6 group hover:bg-[#e1306c]/10">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" class="w-12 h-12 group-hover:scale-110 transition">
+                    <span class="font-black text-sm">Instagram</span>
+                </div>
+                <div class="glass-card p-10 rounded-[2.5rem] flex flex-col items-center gap-6 group hover:bg-[#000]/10">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg" class="w-12 h-12 group-hover:scale-110 transition">
+                    <span class="font-black text-sm">TikTok</span>
+                </div>
+                <div class="glass-card p-10 rounded-[2.5rem] flex flex-col items-center gap-6 group hover:bg-[#ff0000]/10">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg" class="w-12 h-12 group-hover:scale-110 transition">
+                    <span class="font-black text-sm">YouTube</span>
+                </div>
+                <div class="glass-card p-10 rounded-[2.5rem] flex flex-col items-center gap-6 group hover:bg-[#1877f2]/10">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg" class="w-12 h-12 group-hover:scale-110 transition">
+                    <span class="font-black text-sm">Facebook</span>
+                </div>
+                <div class="glass-card p-10 rounded-[2.5rem] flex flex-col items-center gap-6 group hover:bg-[#1db954]/10">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg" class="w-12 h-12 group-hover:scale-110 transition">
+                    <span class="font-black text-sm">Spotify</span>
+                </div>
+                <div class="glass-card p-10 rounded-[2.5rem] flex flex-col items-center gap-6 group hover:bg-[#1da1f2]/10">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4f/Twitter-logo.svg" class="w-12 h-12 group-hover:scale-110 transition">
+                    <span class="font-black text-sm">Twitter (X)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: ORDER -->
+    <div id="order" class="section-content pt-40 pb-20">
+        <div class="max-w-3xl mx-auto px-6">
+            <div class="glass-card p-12 rounded-[4rem] relative overflow-hidden">
+                <div class="flex items-center gap-6 mb-12">
+                    <div id="order-icon-bg" class="w-20 h-20 bg-blue-600 rounded-[30px] flex items-center justify-center shadow-2xl transition-all duration-500">
+                        <img id="order-dynamic-logo" src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" class="w-10 h-10">
+                    </div>
+                    <div>
+                        <h2 class="text-4xl font-black tracking-tight" data-t="order_title">Create Order</h2>
+                        <p class="text-slate-400 font-bold" data-t="order_subtitle">Configure your boost parameters</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-8">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="text-xs font-black text-slate-500 uppercase tracking-widest mb-3 block" data-t="lbl_category">Category</label>
+                            <select id="order-cat" class="input-base cursor-pointer font-bold" onchange="handleCategoryChange()">
+                                <option value="ig">Instagram Services</option>
+                                <option value="tk">TikTok Services</option>
+                                <option value="yt">YouTube Services</option>
+                                <option value="fb">Facebook Services</option>
+                                <option value="sp">Spotify Services</option>
+                                <option value="tw">Twitter (X) Services</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-black text-slate-500 uppercase tracking-widest mb-3 block" data-t="lbl_service">Service</label>
+                            <select id="order-service" class="input-base cursor-pointer font-bold" onchange="calcPrice()"></select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-black text-slate-500 uppercase tracking-widest mb-3 block" data-t="lbl_link">Link / URL</label>
+                        <div class="relative">
+                            <input type="text" id="order-link" placeholder="https://instagram.com/username" class="input-base font-bold pl-14">
+                            <i data-lucide="link" class="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500"></i>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="text-xs font-black text-slate-500 uppercase tracking-widest mb-3 block" data-t="lbl_qty">Quantity</label>
+                            <input type="number" id="order-qty" value="1000" min="10" step="100" class="input-base font-black" oninput="calcPrice()">
+                        </div>
+                        <div>
+                            <label class="text-xs font-black text-slate-500 uppercase tracking-widest mb-3 block" data-t="lbl_total">Final Amount</label>
+                            <div id="final-price" class="bg-blue-600/10 border border-blue-500/20 p-3 rounded-2xl text-blue-500 font-black text-3xl">
+                                0.00€
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="processOrder()" class="w-full btn-primary py-6 text-xl mt-6 font-black tracking-tight flex items-center justify-center gap-3">
+                        <i data-lucide="zap"></i>
+                        <span data-t="btn_order">Checkout via PayPal</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION: SERVICES (THE MASSIVE TABLE) -->
+    <div id="services" class="section-content pt-40 pb-20">
+        <div class="max-w-[1400px] mx-auto px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-6 mb-12">
+                <div>
+                    <h2 class="text-5xl font-black mb-4" data-t="nav_services">Full Services List</h2>
+                    <p class="text-slate-500 font-bold">Discover our massive database of 100+ professional tools.</p>
+                </div>
+                <div class="flex gap-4 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-80">
+                        <input type="text" id="service-search" placeholder="Search services..." class="input-base pl-12" oninput="filterServicesTable()">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500"></i>
+                    </div>
+                    <select id="table-filter" class="input-base w-40 font-bold" onchange="filterServicesTable()">
+                        <option value="all">All Platforms</option>
+                        <option value="ig">Instagram</option>
+                        <option value="tk">TikTok</option>
+                        <option value="yt">YouTube</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-[3rem] overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-blue-600/5">
+                            <tr class="text-[11px] uppercase font-black tracking-[0.2em] text-slate-500">
+                                <th class="px-8 py-6">ID</th>
+                                <th class="px-8 py-6">Platform</th>
+                                <th class="px-8 py-6">Service Name</th>
+                                <th class="px-8 py-6">Price per 1k</th>
+                                <th class="px-8 py-6">Speed</th>
+                                <th class="px-8 py-6">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="master-services-table" class="text-sm font-bold">
+                            <!-- Populated via Script -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login/Register/Contact are standard but polished -->
+    <div id="login" class="section-content pt-48 pb-20">
+        <div class="max-w-md mx-auto px-6 text-center">
+            <div class="glass-card p-12 rounded-[3rem]">
+                <h2 class="text-3xl font-black mb-8">Access Dashboard</h2>
+                <div class="space-y-6">
+                    <input type="text" placeholder="Username" class="input-base">
+                    <input type="password" placeholder="Password" class="input-base">
+                    <button onclick="simulateAuth()" class="w-full btn-primary">Login Now</button>
+                    <p class="text-sm font-bold opacity-50">Forgot password?</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-20 border-t border-white/5 bg-black/20">
+        <div class="max-w-[1400px] mx-auto px-8 text-center">
+            <div class="flex items-center justify-center gap-3 mb-8">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white">
+                    <i data-lucide="zap" class="w-6 h-6"></i>
+                </div>
+                <span class="text-2xl font-black">BOOSTMEDIA</span>
+            </div>
+            <p class="text-slate-500 font-bold mb-10 max-w-lg mx-auto leading-relaxed">
+                Management and operations by Ishak Ezzahouani. <br>
+                Empowering digital authority across 180+ countries since 2024.
+            </p>
+            <div class="flex justify-center gap-10 text-xs font-black opacity-50 uppercase tracking-widest">
+                <a href="#" class="hover:text-blue-500">Terms of Service</a>
+                <a href="#" class="hover:text-blue-500">Privacy Policy</a>
+                <a href="#" class="hover:text-blue-500">Refund Policy</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Payment Overlay -->
+    <div id="payment-overlay" class="fixed inset-0 bg-black/95 z-[100] hidden items-center justify-center p-8 backdrop-blur-xl">
+        <div class="glass-card max-w-md w-full p-12 rounded-[4rem] text-center scale-95 animate__animated animate__zoomIn">
+            <div class="w-24 h-24 bg-green-500/20 text-green-500 rounded-[35px] flex items-center justify-center mx-auto mb-8 shadow-2xl">
+                <i data-lucide="shield-check" class="w-12 h-12" stroke-width="3"></i>
+            </div>
+            <h3 class="text-3xl font-black mb-4">Payment Confirmed</h3>
+            <p class="text-slate-400 font-bold mb-10 leading-relaxed">Your order is being synced with our nodes. Deployment will start in 60-180 seconds.</p>
+            <button onclick="closePayment()" class="w-full btn-primary py-5">Proceed to Dashboard</button>
+        </div>
+    </div>
+
+    <script>
+        // Official Platform Logos (High Quality)
+        const logos = {
+            ig: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg",
+            tk: "https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg",
+            yt: "https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg",
+            fb: "https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg",
+            sp: "https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg",
+            tw: "https://upload.wikimedia.org/wikipedia/commons/4/4f/Twitter-logo.svg"
+        };
+
+        const colors = {
+            ig: "#e1306c", tk: "#000000", yt: "#ff0000", fb: "#1877f2", sp: "#1db954", tw: "#1da1f2"
+        };
+
+        // Massive Database Simulation (100+ items)
+        const rawServices = [
+            { cat: 'ig', name: 'Followers [Spain/Real] HQ', price: 1.85, speed: 'Fast' },
+            { cat: 'ig', name: 'Likes [Automatic] Real Profiles', price: 0.25, speed: 'Instant' },
+            { cat: 'ig', name: 'Reels Views [Viral Target]', price: 0.08, speed: 'Instant' },
+            { cat: 'tk', name: 'TikTok Followers [Global/High Quality]', price: 3.20, speed: 'Stable' },
+            { cat: 'tk', name: 'TikTok Likes [For You Algo]', price: 1.10, speed: 'Fast' },
+            { cat: 'tk', name: 'TikTok Views [Viral Node]', price: 0.04, speed: 'Instant' },
+            { cat: 'yt', name: 'Subscribers [Monetization Ready]', price: 45.00, speed: 'Slow/Natural' },
+            { cat: 'yt', name: 'Views [Watch Time Optimized]', price: 3.40, speed: 'Fast' },
+            { cat: 'fb', name: 'Page Followers [Worldwide]', price: 8.50, speed: 'Instant' },
+            { cat: 'sp', name: 'Spotify Monthly Listeners', price: 12.00, speed: 'Gradual' },
+            { cat: 'tw', name: 'Twitter Followers [HQ]', price: 18.00, speed: 'Fast' }
+        ];
+
+        // Generate 100+ services programmatically for variety
+        const servicesDb = [];
+        for(let i=0; i<110; i++) {
+            const template = rawServices[i % rawServices.length];
+            servicesDb.push({
+                id: 1000 + i,
+                cat: template.cat,
+                name: `${template.name} - v${(i/10).toFixed(1)}`,
+                price: (template.price + (Math.random() * 0.5)).toFixed(2),
+                speed: template.speed
+            });
+        }
+
+        let currentLang = 'en';
+
+        function init() {
+            lucide.createIcons();
+            startCounter();
+            renderMasterTable();
+            updateOrderServices();
+            startLiveNotifications();
+            renderLang();
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section-content').forEach(s => {
+                s.classList.remove('active', 'animate__animated', 'animate__fadeIn');
+            });
+            const target = document.getElementById(id);
+            if(target) {
+                target.classList.add('active', 'animate__animated', 'animate__fadeIn');
+            }
+            window.scrollTo(0,0);
+        }
+
+        function handleCategoryChange() {
+            const cat = document.getElementById('order-cat').value;
+            const logoEl = document.getElementById('order-dynamic-logo');
+            const bgEl = document.getElementById('order-icon-bg');
+            
+            logoEl.src = logos[cat];
+            bgEl.style.backgroundColor = colors[cat];
+            updateOrderServices();
+        }
+
+        function updateOrderServices() {
+            const cat = document.getElementById('order-cat').value;
+            const sel = document.getElementById('order-service');
+            sel.innerHTML = '';
+            
+            servicesDb.filter(s => s.cat === cat).forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.name} (${s.price}€ / 1k)`;
+                sel.appendChild(opt);
+            });
+            calcPrice();
+        }
+
+        function calcPrice() {
+            const id = document.getElementById('order-service').value;
+            const qty = document.getElementById('order-qty').value || 0;
+            const service = servicesDb.find(s => s.id == id);
+            if(service) {
+                const total = (service.price / 1000) * qty;
+                document.getElementById('final-price').innerText = total.toFixed(2) + '€';
+            }
+        }
+
+        function renderMasterTable() {
+            const tbody = document.getElementById('master-services-table');
+            tbody.innerHTML = '';
+            servicesDb.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-white/5 hover:bg-white/5 transition-colors group cursor-default";
+                tr.innerHTML = `
+                    <td class="px-8 py-6 opacity-40">#${s.id}</td>
+                    <td class="px-8 py-6">
+                        <img src="${logos[s.cat]}" class="w-6 h-6 grayscale group-hover:grayscale-0 transition">
+                    </td>
+                    <td class="px-8 py-6 font-black">${s.name}</td>
+                    <td class="px-8 py-6 text-blue-500 font-black">${s.price}€</td>
+                    <td class="px-8 py-6">
+                        <span class="bg-blue-500/10 text-blue-500 text-[10px] px-3 py-1 rounded-full border border-blue-500/20">${s.speed}</span>
+                    </td>
+                    <td class="px-8 py-6">
+                        <button onclick="showSection('order')" class="text-xs font-black hover:text-blue-500">Order Now →</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterServicesTable() {
+            const query = document.getElementById('service-search').value.toLowerCase();
+            const cat = document.getElementById('table-filter').value;
+            const rows = document.getElementById('master-services-table').querySelectorAll('tr');
+            
+            rows.forEach((row, i) => {
+                const name = servicesDb[i].name.toLowerCase();
+                const serviceCat = servicesDb[i].cat;
+                const matchesSearch = name.includes(query);
+                const matchesCat = cat === 'all' || serviceCat === cat;
+                
+                row.style.display = (matchesSearch && matchesCat) ? 'table-row' : 'none';
+            });
+        }
+
+        function startCounter() {
+            let count = 2503129;
+            setInterval(() => {
+                count += Math.floor(Math.random() * 5);
+                document.getElementById('order-counter').innerText = count.toLocaleString();
+            }, 2500);
+        }
+
+        function startLiveNotifications() {
+            const cities = ["Madrid", "Barcelona", "Girona", "Paris", "Marruecos", "London", "USA", "Mexico"];
+            const toast = document.getElementById('live-toast');
+            
+            setInterval(() => {
+                const city = cities[Math.floor(Math.random() * cities.length)];
+                const service = servicesDb[Math.floor(Math.random() * servicesDb.length)];
+                
+                document.getElementById('toast-user').innerText = `User from ${city}`;
+                document.getElementById('toast-service').innerText = `Bought ${Math.floor(Math.random()*5+1)}k ${service.name}`;
+                document.getElementById('toast-logo').innerHTML = `<img src="${logos[service.cat]}" class="w-8 h-8">`;
+                
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 6000);
+            }, 18000);
+        }
+
+        function processOrder() {
+            const link = document.getElementById('order-link').value;
+            if(!link) return alert('Target link is required!');
+            document.getElementById('payment-overlay').classList.remove('hidden');
+            document.getElementById('payment-overlay').classList.add('flex');
+        }
+
+        function closePayment() {
+            document.getElementById('payment-overlay').classList.add('hidden');
+            showSection('home');
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light');
+            document.body.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+            icon.setAttribute('data-lucide', document.body.classList.contains('light') ? 'moon' : 'sun');
+            lucide.createIcons();
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'en' ? 'es' : 'en';
+            document.getElementById('lang-label').innerText = currentLang === 'en' ? 'ES' : 'EN';
+            renderLang();
+        }
+
+        function renderLang() {
+            const i18n = {
+                en: {
+                    nav_home: "Home", nav_services: "Services", nav_order: "New Order", nav_contact: "Support",
+                    btn_login: "Login", btn_signup: "Sign Up", hero_badge: "INSTANT WORLDWIDE DELIVERY",
+                    counter_label: "Global Orders Processed", hero_cta: "Get Started",
+                    order_title: "Create Order", order_subtitle: "Configure your boost parameters",
+                    lbl_category: "Category", lbl_service: "Service", lbl_link: "Link / URL",
+                    lbl_qty: "Quantity", lbl_total: "Final Amount", btn_order: "Checkout via PayPal"
+                },
+                es: {
+                    nav_home: "Inicio", nav_services: "Servicios", nav_order: "Nuevo Pedido", nav_contact: "Soporte",
+                    btn_login: "Entrar", btn_signup: "Registro", hero_badge: "ENTREGA MUNDIAL INSTANTÁNEA",
+                    counter_label: "Pedidos Globales Procesados", hero_cta: "Empezar Ya",
+                    order_title: "Crear Pedido", order_subtitle: "Configura tus parámetros de boost",
+                    lbl_category: "Categoría", lbl_service: "Servicio", lbl_link: "Enlace / URL",
+                    lbl_qty: "Cantidad", lbl_total: "Importe Final", btn_order: "Pagar con PayPal"
+                }
+            };
+
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const key = el.getAttribute('data-t');
+                el.innerText = i18n[currentLang][key];
+            });
+        }
+
+        function simulateAuth() {
+            document.getElementById('auth-buttons').classList.add('hidden');
+            document.getElementById('user-profile').classList.remove('hidden');
+            showSection('home');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
